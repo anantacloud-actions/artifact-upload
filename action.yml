@@ -1,27 +1,29 @@
-name: "Custom Upload Artifact"
-description: "Upload artifacts (similar to actions/upload-artifact)"
+name: "Enterprise Artifact Action"
+description: "Secure artifact upload with scanning, risk scoring, and policy enforcement"
 author: "Ananta Cloud"
 
+branding:
+  icon: "shield"
+  color: "red"
+  
 inputs:
   name:
-    description: "Artifact name"
     required: true
   path:
-    description: "Files to upload (supports glob)"
     required: true
   retention-days:
-    description: "Retention period in days"
-    required: false
     default: "7"
-  if-no-files-found:
-    description: "warn | error | ignore"
-    required: false
-    default: "warn"
-  overwrite:
-    description: "Overwrite existing artifact"
-    required: false
-    default: "false"
+  policy-mode:
+    description: "enforce | audit"
+    default: "enforce"
+  fail-on-risk:
+    description: "true | false"
+    default: "true"
+
+outputs:
+  risk-score:
+    description: "Calculated risk score"
 
 runs:
   using: "node20"
-  main: "index.js"
+  main: "dist/index.js"
