@@ -1,13 +1,20 @@
 {
-  "name": "action-upload-artifact",
+  "name": "artifact-upload",
   "version": "1.0.0",
-  "description": "Custom GitHub Action to upload artifacts (similar to actions/upload-artifact)",
+  "description": "Secure artifact upload with scanning, policy enforcement, and reporting",
   "main": "dist/index.js",
   "author": "Ananta Cloud",
   "license": "MIT",
+  "keywords": [
+    "github-actions",
+    "artifact",
+    "security",
+    "devsecops",
+    "opa",
+    "scanner"
+  ],
   "scripts": {
     "build": "ncc build index.js -o dist",
-    "watch": "ncc build index.js -o dist --watch",
     "clean": "rm -rf dist",
     "prepare": "npm run build"
   },
