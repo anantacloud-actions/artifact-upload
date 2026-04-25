@@ -3,7 +3,7 @@ const glob = require('glob');
 const path = require('path');
 const fs = require('fs');
 
-const { DefaultArtifactClient } = require('./vendor/@actions/artifact');
+const { DefaultArtifactClient } = require('../vendor/@actions/artifact');
 
 const { scanFile } = require('./scanner');
 const { evaluate } = require('./policy');

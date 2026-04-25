@@ -31386,10 +31386,10 @@ module.exports = { scanFile };
 
 /***/ }),
 
-/***/ 3457:
+/***/ 5938:
 /***/ ((module) => {
 
-module.exports = eval("require")("./vendor/@actions/artifact");
+module.exports = eval("require")("../vendor/@actions/artifact");
 
 
 /***/ }),
@@ -39802,7 +39802,7 @@ const glob = __nccwpck_require__(1363);
 const path = __nccwpck_require__(6928);
 const fs = __nccwpck_require__(9896);
 
-const { DefaultArtifactClient } = __nccwpck_require__(3457);
+const { DefaultArtifactClient } = __nccwpck_require__(5938);
 
 const { scanFile } = __nccwpck_require__(9863);
 const { evaluate } = __nccwpck_require__(3307);
