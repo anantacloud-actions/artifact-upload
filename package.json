@@ -1,0 +1,22 @@
+{
+  "name": "action-upload-artifact",
+  "version": "1.0.0",
+  "description": "Custom GitHub Action to upload artifacts (similar to actions/upload-artifact)",
+  "main": "dist/index.js",
+  "author": "Ananta Cloud",
+  "license": "MIT",
+  "scripts": {
+    "build": "ncc build index.js -o dist",
+    "watch": "ncc build index.js -o dist --watch",
+    "clean": "rm -rf dist",
+    "prepare": "npm run build"
+  },
+  "dependencies": {
+    "@actions/core": "^1.10.0",
+    "@actions/artifact": "^2.2.0",
+    "glob": "^10.3.10"
+  },
+  "devDependencies": {
+    "@vercel/ncc": "^0.38.1"
+  }
+}
