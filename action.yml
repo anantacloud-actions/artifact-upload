@@ -1,0 +1,27 @@
+name: "Custom Upload Artifact"
+description: "Upload artifacts (similar to actions/upload-artifact)"
+author: "Ananta Cloud"
+
+inputs:
+  name:
+    description: "Artifact name"
+    required: true
+  path:
+    description: "Files to upload (supports glob)"
+    required: true
+  retention-days:
+    description: "Retention period in days"
+    required: false
+    default: "7"
+  if-no-files-found:
+    description: "warn | error | ignore"
+    required: false
+    default: "warn"
+  overwrite:
+    description: "Overwrite existing artifact"
+    required: false
+    default: "false"
+
+runs:
+  using: "node20"
+  main: "index.js"
