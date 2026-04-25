@@ -1,58 +1,44 @@
 const core = require('@actions/core');
 const artifact = require('@actions/artifact');
 const glob = require('glob');
-const path = require('path');
+const { scanFile } = require('./scanner');
+const { evaluate } = require('./policy');
+const { generateReport } = require('./report');
 
 async function run() {
   try {
     const name = core.getInput('name');
-    const searchPath = core.getInput('path');
-    const retentionDays = parseInt(core.getInput('retention-days'));
-    const ifNoFilesFound = core.getInput('if-no-files-found');
-    const overwrite = core.getInput('overwrite') === 'true';
+    const pathInput = core.getInput('path');
+    const policyMode = core.getInput('policy-mode');
 
-    core.info(`🔍 Searching for files: ${searchPath}`);
+    const files = glob.sync(pathInput, { nodir: true });
 
-    const files = glob.sync(searchPath, { nodir: true });
+    let findings = [];
 
-    if (files.length === 0) {
-      const msg = `No files found for: ${searchPath}`;
-
-      if (ifNoFilesFound === 'error') {
-        throw new Error(msg);
-      } else if (ifNoFilesFound === 'warn') {
-        core.warning(msg);
-        return;
-      } else {
-        core.info(msg);
-        return;
-      }
+    for (const file of files) {
+      const result = scanFile(file);
+      findings.push(...result);
     }
 
-    core.info(`📦 Found ${files.length} files`);
+    const { score, blocked } = evaluate(findings);
 
-    const rootDir = process.cwd();
-    const artifactClient = artifact.create();
+    core.setOutput('risk-score', score);
 
-    if (overwrite) {
-      core.info(`♻️ Overwrite enabled (note: GitHub auto versions artifacts internally)`);
+    generateReport(findings, score);
+
+    if (blocked && policyMode === 'enforce') {
+      throw new Error(`Blocked due to high risk score: ${score}`);
     }
 
-    const response = await artifactClient.uploadArtifact(
-      name,
-      files,
-      rootDir,
-      {
-        retentionDays
-      }
-    );
+    const client = artifact.create();
 
-    core.info(`✅ Upload complete`);
-    core.info(`Artifact ID: ${response.id}`);
-    core.info(`Size: ${response.size} bytes`);
+    await client.uploadArtifact(name, files, process.cwd());
+    await client.uploadArtifact("security-report", ["artifact-report.html"], process.cwd());
+
+    core.info(`✅ Uploaded with risk score: ${score}`);
 
   } catch (err) {
-    core.setFailed(`❌ ${err.message}`);
+    core.setFailed(err.message);
   }
 }
 
