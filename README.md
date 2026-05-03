@@ -169,5 +169,5 @@ MIT
 
 ## Support
 
-If this helped you, give it a ⭐
-It helps the project grow and reach more builders.
+- If this helped you, give it a ⭐
+- It helps the project grow and reach more builders.
