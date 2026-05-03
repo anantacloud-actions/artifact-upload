@@ -102637,10 +102637,6 @@ var __webpack_exports__ = {};
 (() => {
 "use strict";
 
-// NAMESPACE OBJECT: ./node_modules/glob/dist/esm/index.js
-var glob_dist_esm_namespaceObject = {};
-__nccwpck_require__.r(glob_dist_esm_namespaceObject);
-
 // NAMESPACE OBJECT: ./node_modules/@azure/storage-blob/dist/esm/generated/src/models/mappers.js
 var mappers_namespaceObject = {};
 __nccwpck_require__.r(mappers_namespaceObject);
@@ -163972,7 +163968,6 @@ async function run() {
       const sha256 = await computeSHA256(prepared.uploadPath);
       core.info(`🔐 SHA256: ${sha256}`);
 
-      // ✅ v6 client (v4 backend under the hood)
       const res = await artifactClient.uploadArtifact(
         artifactName,
         [prepared.uploadPath],
@@ -163989,8 +163984,7 @@ async function run() {
   }
 }
 
-// ---- helpers ----
-
+// ⚖️ Risk handling
 function handleRisk(message, policyMode, failOnRisk) {
   if (policyMode === 'enforce' && failOnRisk) {
     throw new Error(message);
@@ -163999,6 +163993,7 @@ function handleRisk(message, policyMode, failOnRisk) {
   }
 }
 
+// 📦 Prepare upload
 async function prepareUpload(inputPath, artifactName, compression, includePatterns, excludePatterns) {
   const stats = external_fs_.statSync(inputPath);
 
@@ -164016,6 +164011,7 @@ async function prepareUpload(inputPath, artifactName, compression, includePatter
   return { uploadPath: zipPath };
 }
 
+// 📦 Zip with filtering
 async function zip(source, out, includePatterns, excludePatterns) {
   const archive = archiver_default()('zip', { zlib: { level: 9 } });
   const stream = external_fs_.createWriteStream(out);
@@ -164036,31 +164032,36 @@ async function zip(source, out, includePatterns, excludePatterns) {
   });
 }
 
+// 🔍 File collection with glob v10 fix
 function collectFiles(inputPath, includePatterns, excludePatterns) {
   if (external_fs_.statSync(inputPath).isFile()) return [inputPath];
 
-  let files = glob_dist_esm_namespaceObject["default"].sync(`${inputPath}/**/*`, { nodir: true });
+  let files = globSync(`${inputPath}/**/*`, { nodir: true });
 
   if (includePatterns.length) {
-    files = files.filter(f =>
-      includePatterns.some(p => glob_dist_esm_namespaceObject["default"].sync(p, { matchBase: true }).includes(f))
+    files = files.filter(file =>
+      includePatterns.some(pattern =>
+        globSync(pattern, { matchBase: true }).includes(file)
+      )
     );
   }
 
   if (excludePatterns.length) {
-    files = files.filter(f =>
-      !excludePatterns.some(p => f.includes(p))
+    files = files.filter(file =>
+      !excludePatterns.some(pattern => file.includes(pattern))
     );
   }
 
   return files;
 }
 
+// 🔐 SHA256
 async function computeSHA256(filePath) {
   return new Promise((resolve, reject) => {
     const hash = external_crypto_default().createHash('sha256');
     const stream = external_fs_.createReadStream(filePath);
-    stream.on('data', d => hash.update(d));
+
+    stream.on('data', chunk => hash.update(chunk));
     stream.on('end', () => resolve(hash.digest('hex')));
     stream.on('error', reject);
   });

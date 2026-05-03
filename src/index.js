@@ -3,7 +3,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import archiver from 'archiver';
 import crypto from 'crypto';
-import glob from 'glob';
+import { globSync } from 'glob';
 import { DefaultArtifactClient } from '@actions/artifact';
 
 async function run() {
@@ -58,7 +58,6 @@ async function run() {
       const sha256 = await computeSHA256(prepared.uploadPath);
       core.info(`🔐 SHA256: ${sha256}`);
 
-      // ✅ v6 client (v4 backend under the hood)
       const res = await artifactClient.uploadArtifact(
         artifactName,
         [prepared.uploadPath],
@@ -75,8 +74,7 @@ async function run() {
   }
 }
 
-// ---- helpers ----
-
+// ⚖️ Risk handling
 function handleRisk(message, policyMode, failOnRisk) {
   if (policyMode === 'enforce' && failOnRisk) {
     throw new Error(message);
@@ -85,6 +83,7 @@ function handleRisk(message, policyMode, failOnRisk) {
   }
 }
 
+// 📦 Prepare upload
 async function prepareUpload(inputPath, artifactName, compression, includePatterns, excludePatterns) {
   const stats = fs.statSync(inputPath);
 
@@ -102,6 +101,7 @@ async function prepareUpload(inputPath, artifactName, compression, includePatter
   return { uploadPath: zipPath };
 }
 
+// 📦 Zip with filtering
 async function zip(source, out, includePatterns, excludePatterns) {
   const archive = archiver('zip', { zlib: { level: 9 } });
   const stream = fs.createWriteStream(out);
@@ -122,31 +122,36 @@ async function zip(source, out, includePatterns, excludePatterns) {
   });
 }
 
+// 🔍 File collection with glob v10 fix
 function collectFiles(inputPath, includePatterns, excludePatterns) {
   if (fs.statSync(inputPath).isFile()) return [inputPath];
 
-  let files = glob.sync(`${inputPath}/**/*`, { nodir: true });
+  let files = globSync(`${inputPath}/**/*`, { nodir: true });
 
   if (includePatterns.length) {
-    files = files.filter(f =>
-      includePatterns.some(p => glob.sync(p, { matchBase: true }).includes(f))
+    files = files.filter(file =>
+      includePatterns.some(pattern =>
+        globSync(pattern, { matchBase: true }).includes(file)
+      )
     );
   }
 
   if (excludePatterns.length) {
-    files = files.filter(f =>
-      !excludePatterns.some(p => f.includes(p))
+    files = files.filter(file =>
+      !excludePatterns.some(pattern => file.includes(pattern))
     );
   }
 
   return files;
 }
 
+// 🔐 SHA256
 async function computeSHA256(filePath) {
   return new Promise((resolve, reject) => {
     const hash = crypto.createHash('sha256');
     const stream = fs.createReadStream(filePath);
-    stream.on('data', d => hash.update(d));
+
+    stream.on('data', chunk => hash.update(chunk));
     stream.on('end', () => resolve(hash.digest('hex')));
     stream.on('error', reject);
   });
