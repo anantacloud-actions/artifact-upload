@@ -5,19 +5,45 @@ author: "Ananta Cloud"
 branding:
   icon: "shield"
   color: "red"
-  
+
 inputs:
   name:
+    description: "Base name for the artifact. For multiple paths, suffixes like -1, -2 will be appended automatically."
     required: true
   path:
+    description: "Comma-separated list of files or directories to upload. Example: 'file.txt,dist/,report.json'"
     required: true
+  artifact-prefix:
+    description: "Optional prefix added to artifact names (e.g. 'prod-', 'dev-')."
+    required: false
+    default: ""
   retention-days:
+    description: "Number of days to retain the artifact before deletion."
+    required: false
     default: "7"
+  compression:
+    description: "auto | always | never"
+    required: false
+    default: "auto"
+  max-chunk-size:
+    description: "Chunk size in MB (default 8MB)."
+    required: false
+    default: "8"
+  include:
+    description: "Glob include patterns (comma-separated)."
+    required: false
+    default: ""
+  exclude:
+    description: "Glob exclude patterns (comma-separated)."
+    required: false
+    default: ""
   policy-mode:
     description: "enforce | audit"
+    required: false
     default: "enforce"
   fail-on-risk:
     description: "true | false"
+    required: false
     default: "true"
 
 outputs:
