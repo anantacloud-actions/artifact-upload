@@ -24,6 +24,6 @@
     "glob": "^10.3.10"
   },
   "devDependencies": {
-    "@vercel/ncc": "^0.38.1"
+    "@vercel/ncc": "^0.44.0"
   }
 }
